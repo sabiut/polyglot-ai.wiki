@@ -202,7 +202,7 @@ Docker, DB, Git) as needed, then the engine advances to the next step.
 
 ### Bundled workflows
 
-Three workflows ship out of the box:
+Four workflows ship out of the box:
 
 - **verify-deploy** — Navigate to a URL, take a screenshot, check for
   console/network errors, and summarize pass/fail. Requires Playwright MCP.
@@ -210,6 +210,10 @@ Three workflows ship out of the box:
   review recent commits, and correlate into a root-cause report.
 - **reproduce-bug** — Plan reproduction steps, execute them in the browser,
   capture evidence, and write a structured bug report.
+- **record-test** — Describe a test scenario in plain English, the AI
+  executes it in the browser step by step, then generates production-ready
+  Playwright test code (Python or TypeScript) that you can drop into your
+  project.
 
 ### Writing your own
 
