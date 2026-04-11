@@ -13,7 +13,7 @@ into a single unit of work. Open Tasks with `Ctrl+Shift+J`, Today with
 > [Tests and Review](Tests-and-Review.md).
 
 > A standalone, fully-detailed reference lives at
-> [`docs/tasks-workflow.html`](../docs/tasks-workflow.html) in the repo.
+> [`docs/tasks-workflow.html`](https://github.com/sabiut/polyglot-ai/blob/main/docs/tasks-workflow.html) in the repo.
 > This wiki page is the short version.
 
 ## Core idea
@@ -317,4 +317,4 @@ Panels subscribe to these:
 
 The full feature reference — every field, every glyph, troubleshooting,
 and a scripting API example — is in
-[`docs/tasks-workflow.html`](../docs/tasks-workflow.html).
+[`docs/tasks-workflow.html`](https://github.com/sabiut/polyglot-ai/blob/main/docs/tasks-workflow.html).
