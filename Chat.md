@@ -202,7 +202,7 @@ Docker, DB, Git) as needed, then the engine advances to the next step.
 
 ### Bundled workflows
 
-11 workflows ship out of the box, organized by category:
+12 workflows ship out of the box, organized by category:
 
 #### QA & Testing
 - **verify-deploy** — Navigate to a URL, take a screenshot, check for
@@ -212,6 +212,11 @@ Docker, DB, Git) as needed, then the engine advances to the next step.
 - **record-test** — Describe a test scenario in plain English, the AI
   analyzes the website, executes the scenario, generates Playwright test
   code, and saves it to your project. See [Record Test](#record-test-workflow).
+- **record-test-interactive** — Launch a real browser, click through your
+  test scenario while Playwright records every action, then the AI
+  enhances the raw recording into production-quality test code with robust
+  selectors, assertions, and fixtures — and validates by running the test.
+  See [Record Test Interactive](#record-test-interactive-workflow).
 
 #### DevOps & Operations
 - **infra-health-check** — Comprehensive K8s cluster and Docker container
@@ -322,6 +327,59 @@ support workflows. For best results with browser automation workflows,
 use a strong model — GPT-4o, GPT-4.1, Claude Sonnet 4, or Gemini 2.5
 Pro handle multi-step tool calling most reliably.
 
+### Record Test Interactive workflow
+
+The `record-test-interactive` workflow is the **hybrid approach** — you
+click through the site while Playwright records, then the AI transforms
+the raw recording into hardened, production-ready test code.
+
+**Example:**
+```
+/workflow record-test-interactive --url https://myapp.com --test_name patient_registration
+```
+
+For TypeScript output:
+```
+/workflow record-test-interactive --url https://myapp.com --test_name checkout --language playwright-test
+```
+
+**What happens (5 steps):**
+
+| Step | What the AI does |
+|------|-----------------|
+| 1. Install & Launch | Installs Playwright browsers if needed, then opens a real browser at your URL via `playwright codegen`. You click through your test scenario — every action is recorded |
+| 2. Read & Analyze | Reads the raw recording, identifies fragile CSS selectors, hardcoded values, missing waits, and actions without assertions |
+| 3. Enhance | Rewrites the code applying 10 mandatory hardening rules (see below) |
+| 4. Setup & Save | Creates virtualenv if needed, installs `pytest-playwright`, sets up `conftest.py` and `pyproject.toml`, saves the test file |
+| 5. Validate & Auto-fix | Runs the test. If it fails, reads the error, fixes the code, and retries up to 3 times |
+
+**10 hardening rules applied in Step 3:**
+
+1. **Replace ALL CSS/XPath selectors** with `get_by_role`, `get_by_label`, `get_by_text` (priority order)
+2. **Kill all `.nth()` and `.first`** — scope to parents, filter by content
+3. **Smart waits** — no `time.sleep`, no `networkidle` on SPAs — element-based waits only
+4. **Assertions after every action** — login, form submit, navigation, data creation
+5. **Extract all hardcoded values** — credentials to `os.getenv()`, dynamic data to `uuid`
+6. **Proper pytest-playwright structure** — fixtures, authenticated page, imports
+7. **Explicit dropdown/datepicker handling** — wait for options to be visible before clicking
+8. **Section comments** — `# Step 1: Login`, `# Step 2: Fill form`, etc.
+9. **Error resilience** — default timeouts (15s actions, 30s navigation)
+10. **Clean up codegen artifacts** — remove boilerplate, redundant waits, duplicate clicks
+
+**Autonomous execution:** The workflow runs in autonomous mode — it never
+asks "Should I go ahead?". The AI installs dependencies, saves files,
+runs tests, and fixes failures without prompting.
+
+**record-test vs record-test-interactive:**
+
+| Feature | record-test | record-test-interactive |
+|---------|------------|------------------------|
+| Who clicks? | AI clicks autonomously | You click, Playwright records |
+| Best for | Simple flows (login, navigation) | Complex forms, dropdowns, date pickers |
+| Selectors | AI picks selectors during execution | Playwright captures exact selectors, AI hardens them |
+| Validation | No auto-run | Auto-runs the test, fixes failures up to 3x |
+| Project setup | Saves test file only | Creates venv, conftest.py, pyproject.toml, installs deps |
+
 ### Build Infrastructure workflow
 
 The `build-infra` workflow is an **architecture-first infrastructure
@@ -381,8 +439,10 @@ infrastructure. Terraform is the artifact, not the product.
 
 ### Tips
 
-- **Playwright workflows** (verify-deploy, reproduce-bug, record-test)
-  need the Playwright MCP server connected in the MCP panel.
+- **Playwright workflows** (verify-deploy, reproduce-bug, record-test,
+  record-test-interactive) need the Playwright MCP server connected in
+  the MCP panel. The interactive workflow also needs a display (it opens
+  a real browser window for you to click through).
 - **DevOps workflows** need `kubectl` and/or `docker` available on
   your machine with appropriate cluster/daemon access.
 - **Build Infrastructure** needs the cloud provider's CLI and Terraform
